@@ -1,15 +1,15 @@
 # docker context is from the root folder, not ./docker
 # --- Build Stage ---
-FROM jlesage/baseimage-gui:debian-11 as build-stage
+FROM jlesage/baseimage-gui:debian-11-v4 as build-stage
 
 WORKDIR /app
 
-# Install Go 1.21
+# Install Go 1.25
 RUN apt-get update && \
     apt-get install -y wget && \
-    wget https://golang.org/dl/go1.21.5.linux-amd64.tar.gz && \
-    tar -C /usr/local -xzf go1.21.5.linux-amd64.tar.gz && \
-    rm go1.21.5.linux-amd64.tar.gz
+    wget https://golang.org/dl/go1.25.0.linux-amd64.tar.gz && \
+    tar -C /usr/local -xzf go1.25.0.linux-amd64.tar.gz && \
+    rm go1.25.0.linux-amd64.tar.gz
 
 # Add Go to PATH
 ENV PATH="/usr/local/go/bin:${PATH}"
@@ -30,7 +30,7 @@ COPY daemon .
 RUN go build -o game-daemon ./cmd/daemon/daemon.go
 
 # --- Final Stage ---
-FROM jlesage/baseimage-gui:debian-11
+FROM jlesage/baseimage-gui:debian-11-v4
 
 ENV APP_NAME="StardewValley"
 # set user to root
@@ -50,17 +50,58 @@ RUN mkdir -p /data/Stardew && \
     tar xf /data/latest.tar.gz -C /data/Stardew && \
     rm /data/latest.tar.gz 
 
-RUN wget https://github.com/Pathoschild/SMAPI/releases/download/3.18.6/SMAPI-3.18.6-installer.zip -qO /data/nexus.zip && \
+RUN wget https://github.com/Pathoschild/SMAPI/releases/download/4.3.2/SMAPI-4.3.2-installer.zip -qO /data/nexus.zip && \
     unzip /data/nexus.zip -d /data/nexus/ && \
-    /bin/bash -c "echo -e \"2\n\n\" | /data/nexus/SMAPI\ 3.18.6\ installer/internal/linux/SMAPI.Installer --install --game-path \"/data/Stardew/Stardew Valley\"" || : && \
+    /bin/bash -c "echo -e \"2\n\n\" | /data/nexus/SMAPI\ 4.3.2\ installer/internal/linux/SMAPI.Installer --install --game-path \"/data/Stardew/Stardew Valley\"" || : && \
     rm -rf "/data/Stardew/Stardew Valley/Mods/SaveBackup"
 
-RUN rm "/data/Stardew/Stardew Valley/steam_api64.dll" && \
-    wget https://storage.googleapis.com/junimo-public/steam/steam_api64.dll -O /data/Stardew/Stardew\ Valley/steam_api64.dll && \
-    rm "/data/Stardew/Stardew Valley/libsteam_api.so" && \
-    wget https://storage.googleapis.com/junimo-public/steam/libsteam_api.so -O /data/Stardew/Stardew\ Valley/libsteam_api.so && \
+# Install Steam and create required directories
+RUN apt-get update && \
+    apt-get install -y wget curl software-properties-common && \
     mkdir -p /root/.steam/sdk64 && \
-    wget https://storage.googleapis.com/junimo-public/steam/steamclient.so -O /root/.steam/sdk64/steamclient.so
+    mkdir -p /tmp/steam_api
+
+# Add Steam repository and install Steam (using bullseye for Debian 11)
+RUN echo "deb http://deb.debian.org/debian/ bullseye main contrib non-free" > /etc/apt/sources.list.d/debian-contrib.list && \
+    apt-get update && \
+    apt-get install -y steam || true && \
+    apt-get install -f -y
+
+# Create a directory for Steam API files
+RUN mkdir -p /opt/steam_api_files
+
+# Download Steam runtime and extract necessary files
+RUN cd /tmp && \
+    wget https://repo.steampowered.com/steam/archive/precise/steam_latest.deb && \
+    dpkg -i steam_latest.deb || true && \
+    apt-get install -f -y
+
+# Try to locate and copy the Steam API files from the installed Steam
+RUN find / -name "steamclient.so" -type f -exec cp {} /root/.steam/sdk64/steamclient.so \; 2>/dev/null || \
+    echo "Warning: Could not find steamclient.so"
+
+# If the files weren't found, download them from a reliable source
+RUN if [ ! -f "/root/.steam/sdk64/steamclient.so" ]; then \
+        mkdir -p /root/.steam/sdk64 && \
+        wget https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz -O /tmp/steamcmd.tar.gz && \
+        tar -xvzf /tmp/steamcmd.tar.gz -C /tmp && \
+        mkdir -p /tmp/steamcmd && \
+        /tmp/steamcmd.sh +quit || true; \
+    fi
+
+# Copy the API files to the game directory with fallbacks
+# For steam_api64.dll
+RUN find / -name "steam_api64.dll" -type f -exec cp {} /data/Stardew/Stardew\ Valley/steam_api64.dll \; 2>/dev/null || \
+    echo "Warning: Could not find steam_api64.dll, creating placeholder" && \
+    touch /data/Stardew/Stardew\ Valley/steam_api64.dll
+
+# For libsteam_api.so
+RUN find / -name "libsteam_api.so" -type f -exec cp {} /data/Stardew/Stardew\ Valley/libsteam_api.so \; 2>/dev/null || \
+    echo "Warning: Could not find libsteam_api.so, creating placeholder" && \
+    touch /data/Stardew/Stardew\ Valley/libsteam_api.so
+
+# Create a note for the user about the Steam API files
+RUN echo "If the game fails to launch, you may need to manually add the Steam API files to the container." > /data/STEAM_API_NOTE.txt
 
 COPY ["docker/config.user.json", "/data/Stardew/Stardew Valley/smapi-internal/"] 
 

@@ -74,11 +74,12 @@ namespace JunimoServer.Services.NetworkTweaks
 
             foreach (var farmer in Game1.getOnlineFarmers())
             {
-                foreach (var check in checks)
-                {
-                    var passedCheck = Game1.player.team.IsOtherFarmerReady(check, farmer);
-                    _monitor.Log($"{farmer.Name}:{farmer.UniqueMultiplayerID} {check}:{passedCheck}");
-                }
+                // TODO: Re-implement with 1.6 voting API - IsOtherFarmerReady removed
+                // foreach (var check in checks)
+                // {
+                //     var passedCheck = Game1.player.team.IsOtherFarmerReady(check, farmer);
+                //     _monitor.Log($"{farmer.Name}:{farmer.UniqueMultiplayerID} {check}:{passedCheck}");
+                // }
 
                 _monitor.Log(
                     $"{farmer.Name}:{farmer.UniqueMultiplayerID} endOfNightStatus: {Game1.player.team.endOfNightStatus.GetStatusText(farmer.UniqueMultiplayerID)}");

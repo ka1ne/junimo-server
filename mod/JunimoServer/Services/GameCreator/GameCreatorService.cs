@@ -80,7 +80,8 @@ namespace JunimoServer.Services.GameCreator
             var isWildernessFarm = config.WhichFarm == 4;
             Game1.spawnMonstersAtNight = isWildernessFarm;
 
-            Game1.player.catPerson = config.CatPerson;
+            // catPerson is now read-only in 1.6, set via whichPetType instead
+            Game1.player.whichPetType = config.CatPerson ? "Cat" : "Dog";
 
             Game1.player.Name = "junimohost";
             Game1.player.displayName = Game1.player.Name;
@@ -92,10 +93,10 @@ namespace JunimoServer.Services.GameCreator
 
             Game1.multiplayerMode = 2; // multiplayer enabled
 
-            // From TitleMenu.createdNewCharacter
-            Game1.loadForNewGame(false);
+            // From TitleMenu.createdNewCharacter - now instance method
+            Game1.game1.loadForNewGame(false);
             Game1.saveOnNewDay = true;
-            Game1.player.eventsSeen.Add(60367);
+            Game1.player.eventsSeen.Add("60367");
             Game1.player.currentLocation = Utility.getHomeOfFarmer(Game1.player);
             Game1.player.Position = new Vector2(9f, 9f) * 64f;
             Game1.player.isInBed.Value = true;

@@ -3,17 +3,17 @@
 		<AssemblyName>JunimoServer</AssemblyName>
 		<RootNamespace>JunimoServer</RootNamespace>
 		<Version>1.0.0</Version>
-		<TargetFramework>net5.0</TargetFramework>
+		<TargetFramework>net6.0</TargetFramework>
 		<EnableHarmony>true</EnableHarmony>
 		 <!-- <GamePath>D:\Games\SteamLibrary\steamapps\common\Stardew Valley</GamePath> --> 
 		<BundleExtraAssemblies>All</BundleExtraAssemblies>
 	</PropertyGroup>
 
 	<ItemGroup>
-		<PackageReference Include="Google.Protobuf" Version="3.21.5" />
-		<PackageReference Include="Grpc.Net.Client" Version="2.48.0" />
-		<PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="3.0.3" />
-		<PackageReference Include="Pathoschild.Stardew.ModBuildConfig" Version="4.1.1" />
+		<PackageReference Include="Google.Protobuf" Version="3.27.0" />
+		<PackageReference Include="Grpc.Net.Client" Version="2.65.0" />
+		<PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="6.0.0" />
+		<PackageReference Include="Pathoschild.Stardew.ModBuildConfig" Version="4.1.2" />
 	</ItemGroup>
 
 	<ItemGroup>

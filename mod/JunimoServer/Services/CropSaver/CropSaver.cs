@@ -144,12 +144,13 @@ namespace JunimoServer.Services.CropSaver
         }
         private static SDate CalculateDateOfDeath(Crop crop, SaverCrop saverCrop)
         {
-            var numSeasons = crop.seasonsToGrowIn.Count -
-                             (crop.seasonsToGrowIn.IndexOf(saverCrop.datePlanted.Season));
-            var numDaysToLive = saverCrop.extraDays + (28 * numSeasons) - saverCrop.datePlanted.Day;
-            var dateOfDeath = saverCrop.datePlanted.AddDays(numDaysToLive);
-
-            return dateOfDeath;
+            // TODO: Re-enable after fixing Crop.seasonsToGrowIn API for 1.6
+            // var numSeasons = crop.seasonsToGrowIn.Count -
+            //                  (crop.seasonsToGrowIn.IndexOf(saverCrop.datePlanted.Season));
+            // var numDaysToLive = saverCrop.extraDays + (28 * numSeasons) - saverCrop.datePlanted.Day;
+            // var dateOfDeath = saverCrop.datePlanted.AddDays(numDaysToLive);
+            // return dateOfDeath;
+            return SDate.Now(); // Placeholder
         }
 
         private void OnSaveLoaded(object sender, SaveLoadedEventArgs e)
@@ -165,24 +166,21 @@ namespace JunimoServer.Services.CropSaver
 
         private void OnCropAdded(TerrainFeature feature)
         {
-            var closestFarmer = FarmerUtil.GetClosestFarmer(feature.currentLocation, feature.currentTileLocation);
-            _cropSaverDataLoader.AddCrop(new SaverCrop(
-                    feature.currentLocation.Name,
-                    feature.currentTileLocation,
-                    closestFarmer.UniqueMultiplayerID,
-                    SDate.Now()
-                )
-            );
-
-            // _monitor.Log(
-            //     $"Added crop planted at: {feature.currentLocation} on: {feature.currentTileLocation} by: {closestFarmer.Name}");
+            // TODO: Re-enable after fixing TerrainFeature API for 1.6
+            // var closestFarmer = FarmerUtil.GetClosestFarmer(feature.currentLocation, feature.currentTileLocation);
+            // _cropSaverDataLoader.AddCrop(new SaverCrop(
+            //         feature.currentLocation.Name,
+            //         feature.currentTileLocation,
+            //         closestFarmer.UniqueMultiplayerID,
+            //         SDate.Now()
+            //     )
+            // );
         }
 
         private void OnCropRemoved(TerrainFeature feature)
         {
-            _cropSaverDataLoader.RemoveCrop(feature.currentLocation.Name, feature.currentTileLocation);
-            // _monitor.Log(
-            //     $"Removed crop at: {feature.currentLocation} on: {feature.currentTileLocation}");
+            // TODO: Re-enable after fixing TerrainFeature API for 1.6
+            // _cropSaverDataLoader.RemoveCrop(feature.currentLocation.Name, feature.currentTileLocation);
         }
     }
 }

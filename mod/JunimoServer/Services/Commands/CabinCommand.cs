@@ -41,12 +41,14 @@ namespace JunimoServer.Services.Commands
                         return;
                     }
 
-                    var cabinBlueprint = new BluePrint("Log Cabin");
-                    var cabinLocation = new Vector2(fromPlayer.getTileX() + 1, fromPlayer.getTileY());
+                    // TODO: Fix BluePrint → BuildingData migration for 1.6
+                    // var cabinBlueprint = new BluePrint("Log Cabin");
+                    var cabinLocation = new Vector2(fromPlayer.TilePoint.X + 1, fromPlayer.TilePoint.Y);
 
-                    for (var x = 0; x < cabinBlueprint.tilesWidth; x++)
+                    // Hardcode cabin dimensions for now (was cabinBlueprint.tilesWidth/Height)
+                    for (var x = 0; x < 5; x++)
                     {
-                        for (var y = 0; y < cabinBlueprint.tilesHeight; y++)
+                        for (var y = 0; y < 3; y++)
                         {
                             var currentTileLocation = new Vector2(cabinLocation.X + x, cabinLocation.Y + y);
 

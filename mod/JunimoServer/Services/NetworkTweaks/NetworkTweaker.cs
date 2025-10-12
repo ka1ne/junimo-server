@@ -32,14 +32,14 @@ namespace JunimoServer.Services.NetworkTweaks
             var maxPlayers = _options.Data.MaxPlayers;
             _multiplayer.playerLimit = maxPlayers;
 
-            if (Game1.netWorldState.Value.CurrentPlayerLimit.Value != maxPlayers)
+            if (Game1.netWorldState.Value.CurrentPlayerLimit != maxPlayers)
             {
-                Game1.netWorldState.Value.CurrentPlayerLimit.Set(maxPlayers);
+                Game1.netWorldState.Value.CurrentPlayerLimit = maxPlayers;
             }
 
-            if (Game1.netWorldState.Value.HighestPlayerLimit.Value != maxPlayers)
+            if (Game1.netWorldState.Value.HighestPlayerLimit != maxPlayers)
             {
-                Game1.netWorldState.Value.HighestPlayerLimit.Set(maxPlayers);
+                Game1.netWorldState.Value.HighestPlayerLimit = maxPlayers;
             }
         }
     }

@@ -13,7 +13,7 @@ namespace JunimoServer.Services.CropSaver
             foreach (var farmer in farmers)
             {
                 if (!farmer.currentLocation.Equals(location)) continue;
-                var farmerDistance = Vector2.Distance(farmer.getTileLocation(), tileLocation);
+                var farmerDistance = Vector2.Distance(farmer.Tile, tileLocation);
                 if (farmerDistance < closestDistance)
                 {
                     closestFarmer = farmer;

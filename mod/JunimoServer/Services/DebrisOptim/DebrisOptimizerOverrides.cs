@@ -80,6 +80,8 @@ namespace JunimoServer.Services.DebrisOptim
             var added = false;
             _multiplayer ??= _helper.Reflection.GetField<Multiplayer>(typeof(Game1), "multiplayer").GetValue();
 
+            // TODO: Re-enable after fixing Debris/Chunk API for 1.6
+            /*
             for (int index = __instance.Chunks.Count - 1; index >= 0; --index)
             {
                 var chunk = __instance.Chunks[index];
@@ -108,6 +110,7 @@ namespace JunimoServer.Services.DebrisOptim
                     //TODO: keep track of whos inventory was changed and batch it so farmer delta broadcasting is done in Update()
                 }
             }
+            */
 
             _updatesThisTick++;
             __result = __instance.Chunks.Count == 0;

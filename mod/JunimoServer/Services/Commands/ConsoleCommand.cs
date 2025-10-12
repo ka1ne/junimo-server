@@ -30,8 +30,9 @@ namespace JunimoServer.Services.Commands
                     }
 
                     var remainingArgs = args.Skip(1).ToArray();
-                    helper.ConsoleCommands.Trigger(args[0], remainingArgs);
-                    helper.SendPublicMessage("Joja run permanently enabled!");
+                    var commandString = args[0] + " " + string.Join(" ", remainingArgs);
+                    Game1.game1.parseDebugInput(commandString);
+                    helper.SendPublicMessage("Console command executed!");
                 });
         }
     }

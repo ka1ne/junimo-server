@@ -1,4 +1,5 @@
 ﻿using StardewModdingAPI.Utilities;
+using StardewValley;
 
 namespace JunimoServer.Util
 {
@@ -11,7 +12,7 @@ namespace JunimoServer.Util
         
         public static bool IsDayZero(this SDate date)
         {
-            return date.Day == 0 && date.Season == "spring" && date.Year == 1;
+            return date.Day == 0 && date.Season == Season.Spring && date.Year == 1;
         }
     }
 }

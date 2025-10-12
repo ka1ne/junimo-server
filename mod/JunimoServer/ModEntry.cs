@@ -13,7 +13,7 @@ using JunimoServer.Services.Commands;
 using JunimoServer.Services.CropSaver;
 using JunimoServer.Services.Daemon;
 using JunimoServer.Services.DebrisOptim;
-using JunimoServer.Services.GalaxyAuth;
+// using JunimoServer.Services.GalaxyAuth; // Disabled for now
 using JunimoServer.Services.GameCreator;
 using JunimoServer.Services.GameLoader;
 using JunimoServer.Services.GameTweaks;
@@ -80,8 +80,9 @@ namespace JunimoServer
 
 
             var options = new PersistentOptions(helper);
-            var chatCommands = new ChatCommands(Monitor, harmony, helper);
-            var cropSaver = new CropSaver(helper, harmony, Monitor);
+            var chatCommands = new Services.ChatCommands.ChatCommands(Monitor, harmony, helper);
+            // TODO: Re-enable CropSaver after fixing TerrainFeature API changes in 1.6
+            // var cropSaver = new CropSaver(helper, harmony, Monitor);
             _serverOptimizer = new ServerOptimizer(harmony, Monitor, helper, DisableRendering, EnableModIncompatibleOptimizations);
             var alwaysOnConfig = new AlwaysOnConfig();
             var alwaysOnServer = new AlwaysOnServer(helper, Monitor, chatCommands, alwaysOnConfig);
@@ -95,15 +96,17 @@ namespace JunimoServer
                 new GameCreatorService(_gameLoaderService, options, Monitor, _daemonService, cabinManager, helper);
             var networkTweaker = new NetworkTweaker(helper, options);
             var desyncKicker = new DesyncKicker(helper, Monitor);
-            var debrisOptimizer = new DebrisOptimizer(harmony, Monitor, helper);
+            // TODO: Re-enable DebrisOptimizer after fixing Debris/Chunk API changes in 1.6
+            // var debrisOptimizer = new DebrisOptimizer(harmony, Monitor, helper);
 
-            if (SteamAuthEnabled)
-            {
-                var steamTicketGenChannel = GrpcChannel.ForAddress($"http://{SteamAuthServerAddress}");
-                var steamTicketGenClient =
-                    new StardewSteamAuthService.StardewSteamAuthServiceClient(steamTicketGenChannel);
-                var galaxyAuthService = new GalaxyAuthService(Monitor, helper, harmony, steamTicketGenClient);
-            }
+            // TODO: Re-enable Galaxy/Steam auth once Stardew 1.6.x auth patterns are clarified
+            // if (SteamAuthEnabled)
+            // {
+            //     var steamTicketGenChannel = GrpcChannel.ForAddress($"http://{SteamAuthServerAddress}");
+            //     var steamTicketGenClient =
+            //         new StardewSteamAuthService.StardewSteamAuthServiceClient(steamTicketGenChannel);
+            //     var galaxyAuthService = new GalaxyAuthService(Monitor, helper, harmony, steamTicketGenClient);
+            // }
 
             if (JunimoBootServerAddress != "")
             {

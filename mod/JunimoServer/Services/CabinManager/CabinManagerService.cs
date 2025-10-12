@@ -139,8 +139,8 @@ namespace JunimoServer.Services.CabinManager
             }
 
 
-            var farmersCabinUniqueLocation = farmersCabin.nameOfIndoors;
-            var farmersCabinEntrypoint = ((Cabin)farmersCabin.indoors.Value).getEntryLocation();
+            var farmersCabinUniqueLocation = farmersCabin.GetIndoorsName();
+            var farmersCabinEntrypoint = ((Cabin)farmersCabin.GetIndoors()).getEntryLocation();
 
             // Pass out request
             Game1.server.sendMessage(farmer.UniqueMultiplayerID, 29, Game1.player, new object[]
@@ -169,29 +169,31 @@ namespace JunimoServer.Services.CabinManager
 
         public void EnsureAtLeastXCabins()
         {
-            var cabinBlueprint = new BluePrint("Log Cabin");
+            // TODO: Fix BluePrint → BuildingData migration for 1.6
+            // var cabinBlueprint = new BluePrint("Log Cabin");
             var outOfBoundsLocation = new Vector2(HiddenCabinX, HiddenCabinY);
 
 
             var numEmptyCabins = Game1.getFarm().buildings.Where(building => building.isCabin)
                 .Count(cabin =>
                     !Data.AllPlayerIdsEverJoined.Contains(
-                        ((Cabin)cabin.indoors.Value).farmhand.Value.UniqueMultiplayerID)
+                        ((Cabin)cabin.GetIndoors()).owner.UniqueMultiplayerID)
                 );
 
 
             var cabinsToBuild = minEmptyCabins - numEmptyCabins;
             if (cabinsToBuild <= 0) return;
 
-            for (var i = 0; i < cabinsToBuild; i++)
-            {
-                if (Game1.getFarm().buildStructure(cabinBlueprint, outOfBoundsLocation, Game1.player,
-                        skipSafetyChecks: true))
-                {
-                    var cabin = Game1.getFarm().buildings.Last();
-                    cabin.daysOfConstructionLeft.Value = 0;
-                }
-            }
+            // TODO: Fix BluePrint → BuildingData migration for 1.6
+            // for (var i = 0; i < cabinsToBuild; i++)
+            // {
+            //     if (Game1.getFarm().buildStructure(cabinBlueprint, outOfBoundsLocation, Game1.player,
+            //             skipSafetyChecks: true))
+            //     {
+            //         var cabin = Game1.getFarm().buildings.Last();
+            //         cabin.daysOfConstructionLeft.Value = 0;
+            //     }
+            // }
         }
     }
 }

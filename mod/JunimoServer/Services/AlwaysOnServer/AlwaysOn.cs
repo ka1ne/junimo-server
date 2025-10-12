@@ -184,7 +184,7 @@ namespace JunimoServer.Services.AlwaysOnServer
 
             Game1.chatBox.addInfoMessage("The host has returned!");
             Game1.displayHUD = true;
-            Game1.addHUDMessage(new HUDMessage("Auto Mode Off!", ""));
+            Game1.addHUDMessage(new HUDMessage("Auto Mode Off!", HUDMessage.error_type));
 
         }
 
@@ -196,7 +196,7 @@ namespace JunimoServer.Services.AlwaysOnServer
             Game1.chatBox.addInfoMessage("The host is in automatic mode!");
 
             Game1.displayHUD = true;
-            Game1.addHUDMessage(new HUDMessage("Auto Mode On!", ""));
+            Game1.addHUDMessage(new HUDMessage("Auto Mode On!", HUDMessage.achievement_type));
 
 
         }
@@ -338,7 +338,7 @@ namespace JunimoServer.Services.AlwaysOnServer
                     {
                         luauSoupCountDown = this.Config.LuauSoupCountDownConfig;
                         //add iridium starfruit to soup
-                        var item = new SObject(268, 1, false, -1, 3);
+                        var item = new SObject("268", 1, false, -1, 3);
                         _helper.Reflection.GetMethod(new Event(), "addItemToLuauSoup").Invoke(item, Game1.player);
                         eventCommandUsed = false;
                     }
@@ -352,7 +352,7 @@ namespace JunimoServer.Services.AlwaysOnServer
                         _helper.SendPublicMessage(StartNowText);
 
                         //add iridium starfruit to soup
-                        var item = new SObject(268, 1, false, -1, 3);
+                        var item = new SObject("268", 1, false, -1, 3);
                         _helper.Reflection.GetMethod(new Event(), "addItemToLuauSoup").Invoke(item, Game1.player);
                     }
 
@@ -574,9 +574,9 @@ namespace JunimoServer.Services.AlwaysOnServer
                 }
 
                 //cave choice unlock 
-                if (!Game1.player.eventsSeen.Contains(65))
+                if (!Game1.player.eventsSeen.Contains("65"))
                 {
-                    Game1.player.eventsSeen.Add(65);
+                    Game1.player.eventsSeen.Add("65");
 
 
                     if (this.Config.FarmCaveChoiceIsMushrooms)
@@ -591,9 +591,9 @@ namespace JunimoServer.Services.AlwaysOnServer
                 }
 
                 //community center unlock
-                if (!Game1.player.eventsSeen.Contains(611439))
+                if (!Game1.player.eventsSeen.Contains("611439"))
                 {
-                    Game1.player.eventsSeen.Add(611439);
+                    Game1.player.eventsSeen.Add("611439");
                     Game1.MasterPlayer.mailReceived.Add("ccDoorUnlock");
                 }
 
@@ -702,30 +702,34 @@ namespace JunimoServer.Services.AlwaysOnServer
 
         private void HandleAutoSleep()
         {
-            var numPlayers = Game1.otherFarmers.Count;
-            if (numPlayers == 0) return; // only auto sleep when other players are online
-
-            var numReadySleep = Game1.player.team.GetNumberReady("sleep");
-            var numberRequiredSleep = Game1.player.team.GetNumberRequired("sleep");
-
-            if (numberRequiredSleep - numReadySleep == 1)
-            {
-                Sleep();
-            }
+            // TODO: Re-implement with 1.6 voting API
+            // FarmerTeam.GetNumberReady/GetNumberRequired removed in 1.6
+            // var numPlayers = Game1.otherFarmers.Count;
+            // if (numPlayers == 0) return; // only auto sleep when other players are online
+            // 
+            // var numReadySleep = Game1.player.team.GetNumberReady("sleep");
+            // var numberRequiredSleep = Game1.player.team.GetNumberRequired("sleep");
+            // 
+            // if (numberRequiredSleep - numReadySleep == 1)
+            // {
+            //     Sleep();
+            // }
         }
 
         private void HandleAutoLeaveFestival()
         {
-            var numPlayers = Game1.otherFarmers.Count;
-            if (numPlayers == 0) return;
-
-            var numReady = Game1.player.team.GetNumberReady("festivalEnd");
-            var numReq = Game1.player.team.GetNumberRequired("festivalEnd");
-
-            if (numReq - numReady == 1)
-            {
-                LeaveFestival();
-            }
+            // TODO: Re-implement with 1.6 voting API
+            // FarmerTeam.GetNumberReady/GetNumberRequired removed in 1.6
+            // var numPlayers = Game1.otherFarmers.Count;
+            // if (numPlayers == 0) return;
+            // 
+            // var numReady = Game1.player.team.GetNumberReady("festivalEnd");
+            // var numReq = Game1.player.team.GetNumberRequired("festivalEnd");
+            // 
+            // if (numReq - numReady == 1)
+            // {
+            //     LeaveFestival();
+            // }
         }
 
         private void LockPlayersChests()
@@ -786,8 +790,8 @@ namespace JunimoServer.Services.AlwaysOnServer
                         int items3 = items1 + items2;
                         if (items3 >= 60)
                         {
-                            Game1.player.eventsSeen.Add(295672);
-                            Game1.player.eventsSeen.Add(66);
+                            Game1.player.eventsSeen.Add("295672");
+                            Game1.player.eventsSeen.Add("66");
                             Game1.player.hasRustyKey = true;
                         }
                     }
@@ -796,7 +800,7 @@ namespace JunimoServer.Services.AlwaysOnServer
                     //community center complete
                     if (this.Config.IsCommunityCenterRun)
                     {
-                        if (!Game1.player.eventsSeen.Contains(191393) &&
+                        if (!Game1.player.eventsSeen.Contains("191393") &&
                             Game1.player.mailReceived.Contains("ccCraftsRoom") &&
                             Game1.player.mailReceived.Contains("ccVault") &&
                             Game1.player.mailReceived.Contains("ccFishTank") &&
@@ -808,7 +812,7 @@ namespace JunimoServer.Services.AlwaysOnServer
                                 Game1.getLocationFromName("CommunityCenter") as CommunityCenter;
                             for (int index = 0; index < locationFromName.areasComplete.Count; ++index)
                                 locationFromName.areasComplete[index] = true;
-                            Game1.player.eventsSeen.Add(191393);
+                            Game1.player.eventsSeen.Add("191393");
                         }
                     }
 
@@ -860,14 +864,14 @@ namespace JunimoServer.Services.AlwaysOnServer
                             Game1.player.mailReceived.Add("ccVault");
                             Game1.player.mailReceived.Add("jojaVault");
                             _helper.SendPublicMessage("Buying Joja Bus");
-                            Game1.player.eventsSeen.Add(502261);
+                            Game1.player.eventsSeen.Add("502261");
                         }
                     }
                 }
 
 
                 //get fishing rod (standard spam clicker will get through cutscene)
-                if (currentTime == 900 && !Game1.player.eventsSeen.Contains(739330))
+                if (currentTime == 900 && !Game1.player.eventsSeen.Contains("739330"))
                 {
                     Game1.player.increaseBackpackSize(1);
                     Game1.warpFarmer("Beach", 44, 35, 1);
@@ -919,12 +923,13 @@ namespace JunimoServer.Services.AlwaysOnServer
 
             if (currentTime is >= 900 and <= 1400)
             {
-                Game1.player.team.SetLocalReady("festivalStart", true);
-                Game1.activeClickableMenu = new ReadyCheckDialog("festivalStart", true, who =>
-                {
-                    Game1.exitActiveMenu();
-                    Game1.warpFarmer("Town", 1, 20, 1);
-                });
+                // TODO: Re-implement with 1.6 voting API - SetLocalReady removed
+                // Game1.player.team.SetLocalReady("festivalStart", true);
+                // Game1.activeClickableMenu = new ReadyCheckDialog("festivalStart", true, who =>
+                // {
+                //     Game1.exitActiveMenu();
+                //     Game1.warpFarmer("Town", 1, 20, 1);
+                // });
 
                 eggHuntAvailable = true;
             }
@@ -944,12 +949,13 @@ namespace JunimoServer.Services.AlwaysOnServer
 
             if (currentTime is >= 900 and <= 1400)
             {
-                Game1.player.team.SetLocalReady("festivalStart", true);
-                Game1.activeClickableMenu = new ReadyCheckDialog("festivalStart", true, who =>
-                {
-                    Game1.exitActiveMenu();
-                    Game1.warpFarmer("Forest", 1, 20, 1);
-                });
+                // TODO: Re-implement with 1.6 voting API - SetLocalReady removed
+                // Game1.player.team.SetLocalReady("festivalStart", true);
+                // Game1.activeClickableMenu = new ReadyCheckDialog("festivalStart", true, who =>
+                // {
+                //     Game1.exitActiveMenu();
+                //     Game1.warpFarmer("Forest", 1, 20, 1);
+                // });
 
                 flowerDanceAvailable = true;
             }
@@ -967,12 +973,13 @@ namespace JunimoServer.Services.AlwaysOnServer
             var currentTime = Game1.timeOfDay;
             if (currentTime is >= 900 and <= 1400)
             {
-                Game1.player.team.SetLocalReady("festivalStart", true);
-                Game1.activeClickableMenu = new ReadyCheckDialog("festivalStart", true, who =>
-                {
-                    Game1.exitActiveMenu();
-                    Game1.warpFarmer("Beach", 1, 20, 1);
-                });
+                // TODO: Re-implement with 1.6 voting API - SetLocalReady removed
+                // Game1.player.team.SetLocalReady("festivalStart", true);
+                // Game1.activeClickableMenu = new ReadyCheckDialog("festivalStart", true, who =>
+                // {
+                //     Game1.exitActiveMenu();
+                //     Game1.warpFarmer("Beach", 1, 20, 1);
+                // });
 
                 luauSoupAvailable = true;
             }
@@ -991,12 +998,13 @@ namespace JunimoServer.Services.AlwaysOnServer
 
             if (currentTime >= 2200 && currentTime <= 2400)
             {
-                Game1.player.team.SetLocalReady("festivalStart", true);
-                Game1.activeClickableMenu = new ReadyCheckDialog("festivalStart", true, who =>
-                {
-                    Game1.exitActiveMenu();
-                    Game1.warpFarmer("Beach", 1, 20, 1);
-                });
+                // TODO: Re-implement with 1.6 voting API - SetLocalReady removed
+                // Game1.player.team.SetLocalReady("festivalStart", true);
+                // Game1.activeClickableMenu = new ReadyCheckDialog("festivalStart", true, who =>
+                // {
+                //     Game1.exitActiveMenu();
+                //     Game1.warpFarmer("Beach", 1, 20, 1);
+                // });
 
                 jellyDanceAvailable = true;
             }
@@ -1015,12 +1023,13 @@ namespace JunimoServer.Services.AlwaysOnServer
 
             if (currentTime >= 900 && currentTime <= 1500)
             {
-                Game1.player.team.SetLocalReady("festivalStart", true);
-                Game1.activeClickableMenu = new ReadyCheckDialog("festivalStart", true, who =>
-                {
-                    Game1.exitActiveMenu();
-                    Game1.warpFarmer("Town", 1, 20, 1);
-                });
+                // TODO: Re-implement with 1.6 voting API - SetLocalReady removed
+                // Game1.player.team.SetLocalReady("festivalStart", true);
+                // Game1.activeClickableMenu = new ReadyCheckDialog("festivalStart", true, who =>
+                // {
+                //     Game1.exitActiveMenu();
+                //     Game1.warpFarmer("Town", 1, 20, 1);
+                // });
 
                 grangeDisplayAvailable = true;
             }
@@ -1040,12 +1049,13 @@ namespace JunimoServer.Services.AlwaysOnServer
 
             if (currentTime is >= 2200 and <= 2350)
             {
-                Game1.player.team.SetLocalReady("festivalStart", true);
-                Game1.activeClickableMenu = new ReadyCheckDialog("festivalStart", true, who =>
-                {
-                    Game1.exitActiveMenu();
-                    Game1.warpFarmer("Town", 1, 20, 1);
-                });
+                // TODO: Re-implement with 1.6 voting API - SetLocalReady removed
+                // Game1.player.team.SetLocalReady("festivalStart", true);
+                // Game1.activeClickableMenu = new ReadyCheckDialog("festivalStart", true, who =>
+                // {
+                //     Game1.exitActiveMenu();
+                //     Game1.warpFarmer("Town", 1, 20, 1);
+                // });
 
                 goldenPumpkinAvailable = true;
             }
@@ -1065,12 +1075,13 @@ namespace JunimoServer.Services.AlwaysOnServer
 
             if (currentTime >= 900 && currentTime <= 1400)
             {
-                Game1.player.team.SetLocalReady("festivalStart", true);
-                Game1.activeClickableMenu = new ReadyCheckDialog("festivalStart", true, who =>
-                {
-                    Game1.exitActiveMenu();
-                    Game1.warpFarmer("Forest", 1, 20, 1);
-                });
+                // TODO: Re-implement with 1.6 voting API - SetLocalReady removed
+                // Game1.player.team.SetLocalReady("festivalStart", true);
+                // Game1.activeClickableMenu = new ReadyCheckDialog("festivalStart", true, who =>
+                // {
+                //     Game1.exitActiveMenu();
+                //     Game1.warpFarmer("Forest", 1, 20, 1);
+                // });
 
                 iceFishingAvailable = true;
             }
@@ -1089,12 +1100,13 @@ namespace JunimoServer.Services.AlwaysOnServer
 
             if (currentTime >= 900 && currentTime <= 1400)
             {
-                Game1.player.team.SetLocalReady("festivalStart", true);
-                Game1.activeClickableMenu = new ReadyCheckDialog("festivalStart", true, who =>
-                {
-                    Game1.exitActiveMenu();
-                    Game1.warpFarmer("Town", 1, 20, 1);
-                });
+                // TODO: Re-implement with 1.6 voting API - SetLocalReady removed
+                // Game1.player.team.SetLocalReady("festivalStart", true);
+                // Game1.activeClickableMenu = new ReadyCheckDialog("festivalStart", true, who =>
+                // {
+                //     Game1.exitActiveMenu();
+                //     Game1.warpFarmer("Town", 1, 20, 1);
+                // });
 
                 winterFeastAvailable = true;
             }
@@ -1190,13 +1202,14 @@ namespace JunimoServer.Services.AlwaysOnServer
         /// <summary>Leave the current festival, if any.</summary>
         private void LeaveFestival()
         {
-            Game1.player.team.SetLocalReady("festivalEnd", true);
-            Game1.activeClickableMenu = new ReadyCheckDialog("festivalEnd", true, who =>
-            {
-                Game1.exitActiveMenu();
-                WarpToHidingSpot();
-                Game1.timeOfDay = SDateHelper.IsSpiritsEveToday() ? 2400 : 2200;
-            });
+            // TODO: Re-implement with 1.6 voting API - SetLocalReady removed
+            // Game1.player.team.SetLocalReady("festivalEnd", true);
+            // Game1.activeClickableMenu = new ReadyCheckDialog("festivalEnd", true, who =>
+            // {
+            //     Game1.exitActiveMenu();
+            //     WarpToHidingSpot();
+            //     Game1.timeOfDay = SDateHelper.IsSpiritsEveToday() ? 2400 : 2200;
+            // });
         }
 
         private void WarpToHidingSpot()

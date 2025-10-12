@@ -50,10 +50,11 @@ namespace JunimoServer.Services.ServerOptim
                 prefix: new HarmonyMethod(typeof(ServerOptimizerOverrides),
                     nameof(ServerOptimizerOverrides.Disable_Prefix)));
 
-            harmony.Patch(
-                original: AccessTools.Method(typeof(GalaxySocket), "CreateLobby"),
-                prefix: new HarmonyMethod(typeof(ServerOptimizerOverrides),
-                    nameof(ServerOptimizerOverrides.CreateLobby_Prefix)));
+            // TODO: GalaxySocket removed in 1.6, need to find replacement if needed
+            // harmony.Patch(
+            //     original: AccessTools.Method(typeof(GalaxySocket), "CreateLobby"),
+            //     prefix: new HarmonyMethod(typeof(ServerOptimizerOverrides),
+            //         nameof(ServerOptimizerOverrides.CreateLobby_Prefix)));
             
 
             if (disableRendering)

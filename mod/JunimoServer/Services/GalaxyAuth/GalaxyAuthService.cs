@@ -1,4 +1,8 @@
-﻿using HarmonyLib;
+﻿// TODO: Re-enable Galaxy/Steam auth once Stardew 1.6.x auth patterns are clarified
+// GalaxyHelper and SteamHelper types are not available in current Stardew Valley version
+
+/*
+using HarmonyLib;
 using Junimohost.Stardewsteamauth.V1;
 using StardewModdingAPI;
 using StardewValley.SDKs;
@@ -18,3 +22,4 @@ namespace JunimoServer.Services.GalaxyAuth
         }
     }
 }
+*/

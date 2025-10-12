@@ -37,6 +37,8 @@ namespace JunimoServer.Services.CropSaver
             var farmLocation = Game1.getLocationFromName("Farm");
             if (farmLocation == null) return;
 
+            // TODO: Re-enable after fixing TerrainFeature API for 1.6
+            /*
             var farmTerrainFeatures = farmLocation.terrainFeatures.Values;
 
             foreach (var feature in farmTerrainFeatures)
@@ -61,6 +63,7 @@ namespace JunimoServer.Services.CropSaver
 
                 _previousHasCrop[tileLoc] = hasCrop;
             }
+            */
         }
     }
 }

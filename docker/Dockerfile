@@ -43,10 +43,11 @@ RUN apt-get update \
     && apt-get install -y \
     wget unzip tar curl pulseaudio
 
-ARG STARDEW_DOWNLOAD_URL=https://storage.googleapis.com/junimo-public/SV156.tar.gz
+# Copy Stardew Valley game files from local archive
+# Users must provide StardewValley.tar.gz in the docker build context
+COPY StardewValley.tar.gz /data/latest.tar.gz
 RUN mkdir -p /data/Stardew && \
     mkdir -p /data/nexus && \
-    wget $STARDEW_DOWNLOAD_URL -qO /data/latest.tar.gz && \
     tar xf /data/latest.tar.gz -C /data/Stardew && \
     rm /data/latest.tar.gz 
 
@@ -89,27 +90,38 @@ RUN if [ ! -f "/root/.steam/sdk64/steamclient.so" ]; then \
         /tmp/steamcmd.sh +quit || true; \
     fi
 
-# Copy the API files to the game directory with fallbacks
+COPY ["docker/config.user.json", "/data/Stardew/Stardew Valley/smapi-internal/"] 
+
+# Copy the API files to the game directory with fallbacks (after game files are extracted)
 # For steam_api64.dll
-RUN find / -name "steam_api64.dll" -type f -exec cp {} /data/Stardew/Stardew\ Valley/steam_api64.dll \; 2>/dev/null || \
-    echo "Warning: Could not find steam_api64.dll, creating placeholder" && \
-    touch /data/Stardew/Stardew\ Valley/steam_api64.dll
+RUN find / -name "steam_api64.dll" -type f -exec cp {} /data/Stardew/Stardew\ Valley/steam_api64.dll \; 2>/dev/null || { \
+    echo "Warning: Could not find steam_api64.dll, creating placeholder"; \
+    touch "/data/Stardew/Stardew Valley/steam_api64.dll"; \
+}
 
 # For libsteam_api.so
-RUN find / -name "libsteam_api.so" -type f -exec cp {} /data/Stardew/Stardew\ Valley/libsteam_api.so \; 2>/dev/null || \
-    echo "Warning: Could not find libsteam_api.so, creating placeholder" && \
-    touch /data/Stardew/Stardew\ Valley/libsteam_api.so
+RUN find / -name "libsteam_api.so" -type f -exec cp {} /data/Stardew/Stardew\ Valley/libsteam_api.so \; 2>/dev/null || { \
+    echo "Warning: Could not find libsteam_api.so, creating placeholder"; \
+    touch "/data/Stardew/Stardew Valley/libsteam_api.so"; \
+}
 
 # Create a note for the user about the Steam API files
 RUN echo "If the game fails to launch, you may need to manually add the Steam API files to the container." > /data/STEAM_API_NOTE.txt
 
-COPY ["docker/config.user.json", "/data/Stardew/Stardew Valley/smapi-internal/"] 
+# Debug: List contents to see what executable files are present
+RUN echo "=== Contents of /data/Stardew/Stardew Valley/ ===" && \
+    ls -la "/data/Stardew/Stardew Valley/" && \
+    echo "=== Looking for executable files ===" && \
+    find "/data/Stardew/Stardew Valley/" -type f -executable -o -name "*.exe" -o -name "Stardew*" | head -10
 
-RUN chmod +x /data/Stardew/Stardew\ Valley/StardewValley && \
+# Make executable files executable (handle different possible names)
+RUN find "/data/Stardew/Stardew Valley/" -name "StardewValley*" -type f -exec chmod +x {} \; && \
+    find "/data/Stardew/Stardew Valley/" -name "Stardew Valley*" -type f -exec chmod +x {} \; && \
     chmod -R 777 /data/Stardew/ && \
     chown -R 1000:1000 /data/Stardew
 
-RUN rm "/data/Stardew/Stardew Valley/Content/XACT/Wave Bank.xwb" "/data/Stardew/Stardew Valley/Content/XACT/Wave Bank(1.4).xwb"
+# Remove audio files if they exist (optional cleanup)
+RUN rm -f "/data/Stardew/Stardew Valley/Content/XACT/Wave Bank.xwb" "/data/Stardew/Stardew Valley/Content/XACT/Wave Bank(1.4).xwb"
 
 COPY ["docker/mods", "/data/Stardew/Stardew Valley/Mods/"]
 RUN chmod -R 777 /data/Stardew/Stardew\ Valley/Mods
@@ -118,3 +130,4 @@ COPY --from=build-stage /app/game-daemon /opt/game-daemon
 RUN chmod +x /opt/game-daemon
 
 COPY docker/docker-entrypoint.sh /startapp.sh
+RUN chmod +x /startapp.sh

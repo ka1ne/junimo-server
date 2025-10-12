@@ -30,21 +30,27 @@ func main() {
 	ginServer := gin.Default()
 
 	serverID := envutil.GetEnvOrFail("SERVER_ID")
-	backupBucketName := envutil.GetEnvOrFail("BACKUP_GCS_BUCKET")
 
 	noBackendEnv := envutil.GetEnvOrDefault("NO_BACKEND", "")
 	backendAvailable := noBackendEnv != "true"
 
 	var backendServerAddress string
+	var backupBucketName string
+	var storageClient *storage.Client
+
 	if backendAvailable {
 		backendServerAddress = envutil.GetEnvOrFail("BACKEND_HOSTPORT")
+		backupBucketName = envutil.GetEnvOrFail("BACKUP_GCS_BUCKET")
+
+		var err error
+		storageClient, err = storage.NewClient(ctx)
+		if err != nil {
+			logger.Fatalf("Failed to start GCS client: %v", err)
+		}
 	} else {
 		backendServerAddress = ""
-	}
-
-	storageClient, err := storage.NewClient(ctx)
-	if err != nil {
-		logger.Fatalf("Failed to start GCS client: %v", err)
+		backupBucketName = envutil.GetEnvOrDefault("BACKUP_GCS_BUCKET", "local-backups")
+		storageClient = nil // No GCS client needed for local mode
 	}
 
 	var stardewDaemonServiceClient pbsd.StardewDaemonServiceClient

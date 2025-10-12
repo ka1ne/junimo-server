@@ -15,10 +15,10 @@ All
 - docker
 
 Daemon
-- go 1.19
+- go 1.21+
 
 Mod
-- .NET 5+ sdk
+- .NET 8.0+ sdk
 - Installed SMAPI & Stardew
 
 ### Command

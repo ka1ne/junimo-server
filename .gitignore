@@ -12,3 +12,7 @@ docker/game-daemon
 docker/mods
 .DS_Store
 build
+
+# Stardew Valley game files (copyrighted content)
+StardewValley.tar.gz
+*.tar.gz

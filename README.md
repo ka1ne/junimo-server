@@ -6,8 +6,18 @@ This repository contains everything needed to build a docker container running h
 
 Game config is pulled from the backend to the daemon before the game starts. The game mod retrieves its config from the daemon. There are default options provided in the case the backend service is not available. Use docker-compose to run the container.
 
-## Compilation
+## Setup
 
+### Game Files Setup (REQUIRED)
+
+**Before building**, you must provide Stardew Valley game files. See [GAME_FILES_SETUP.md](GAME_FILES_SETUP.md) for detailed instructions.
+
+**Quick Setup:**
+1. Create `StardewValley.tar.gz` from your legal Stardew Valley installation
+2. Place it in the project root directory
+3. Run `make build`
+
+## Compilation
 
 ### Requirements
 All
@@ -15,10 +25,10 @@ All
 - docker
 
 Daemon
-- go 1.19
+- go 1.21+
 
 Mod
-- .NET 5+ sdk
+- .NET 8.0+ sdk
 - Installed SMAPI & Stardew
 
 ### Command

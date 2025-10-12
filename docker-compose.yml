@@ -2,14 +2,15 @@ version: "3.3"
 
 services:
   stardew:
-    build: docker
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
     container_name: stardew
     environment:
       - "DISPLAY_HEIGHT=800"
       - "DISPLAY_WIDTH=1280"
       - "SERVER_ID=docker-test"
-      - "BACKUP_GCS_BUCKET=junimo-test-backups"
-      - "GOOGLE_APPLICATION_CREDENTIALS=/etc/gcp/stardew-sa.json"
+      - "BACKUP_GCS_BUCKET=local-backups"
       - "NO_BACKEND=true"
       - "FORCE_NEW_DEBUG_GAME=true"
 
@@ -29,4 +30,3 @@ services:
     volumes:
       # - ./data/mods:/data/Stardew/Stardew Valley/Mods
       - ./data:/config/xdg/config/StardewValley
-      - ./stardew-sa.json:/etc/gcp/stardew-sa.json

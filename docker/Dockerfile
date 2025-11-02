@@ -49,12 +49,19 @@ COPY StardewValley.tar.gz /data/latest.tar.gz
 RUN mkdir -p /data/Stardew && \
     mkdir -p /data/nexus && \
     tar xf /data/latest.tar.gz -C /data/Stardew && \
-    rm /data/latest.tar.gz 
+    rm /data/latest.tar.gz && \
+    echo "=== Extracted tarball structure ===" && \
+    ls -la /data/Stardew/ && \
+    echo "=== Looking for Stardew Valley directory ===" && \
+    find /data/Stardew -maxdepth 2 -type d 
 
 RUN wget https://github.com/Pathoschild/SMAPI/releases/download/4.3.2/SMAPI-4.3.2-installer.zip -qO /data/nexus.zip && \
     unzip /data/nexus.zip -d /data/nexus/ && \
-    /bin/bash -c "echo -e \"2\n\n\" | /data/nexus/SMAPI\ 4.3.2\ installer/internal/linux/SMAPI.Installer --install --game-path \"/data/Stardew/Stardew Valley\"" || : && \
-    rm -rf "/data/Stardew/Stardew Valley/Mods/SaveBackup"
+    /bin/bash -c "echo -e \"2\n\n\" | /data/nexus/SMAPI\ 4.3.2\ installer/internal/linux/SMAPI.Installer --install --game-path \"/data/Stardew\"" && \
+    rm -rf "/data/Stardew/Mods/SaveBackup" && \
+    echo "=== Verifying SMAPI installation ===" && \
+    ls -la "/data/Stardew/" && \
+    test -d "/data/Stardew/smapi-internal" || (echo "ERROR: smapi-internal directory not created" && exit 1)
 
 # Install Steam and create required directories
 RUN apt-get update && \
@@ -90,41 +97,41 @@ RUN if [ ! -f "/root/.steam/sdk64/steamclient.so" ]; then \
         /tmp/steamcmd.sh +quit || true; \
     fi
 
-COPY ["docker/config.user.json", "/data/Stardew/Stardew Valley/smapi-internal/"] 
+COPY ["docker/config.user.json", "/data/Stardew/smapi-internal/"] 
 
 # Copy the API files to the game directory with fallbacks (after game files are extracted)
 # For steam_api64.dll
-RUN find / -name "steam_api64.dll" -type f -exec cp {} /data/Stardew/Stardew\ Valley/steam_api64.dll \; 2>/dev/null || { \
+RUN find / -name "steam_api64.dll" -type f -exec cp {} /data/Stardew/steam_api64.dll \; 2>/dev/null || { \
     echo "Warning: Could not find steam_api64.dll, creating placeholder"; \
-    touch "/data/Stardew/Stardew Valley/steam_api64.dll"; \
+    touch "/data/Stardew/steam_api64.dll"; \
 }
 
 # For libsteam_api.so
-RUN find / -name "libsteam_api.so" -type f -exec cp {} /data/Stardew/Stardew\ Valley/libsteam_api.so \; 2>/dev/null || { \
+RUN find / -name "libsteam_api.so" -type f -exec cp {} /data/Stardew/libsteam_api.so \; 2>/dev/null || { \
     echo "Warning: Could not find libsteam_api.so, creating placeholder"; \
-    touch "/data/Stardew/Stardew Valley/libsteam_api.so"; \
+    touch "/data/Stardew/libsteam_api.so"; \
 }
 
 # Create a note for the user about the Steam API files
 RUN echo "If the game fails to launch, you may need to manually add the Steam API files to the container." > /data/STEAM_API_NOTE.txt
 
 # Debug: List contents to see what executable files are present
-RUN echo "=== Contents of /data/Stardew/Stardew Valley/ ===" && \
-    ls -la "/data/Stardew/Stardew Valley/" && \
+RUN echo "=== Contents of /data/Stardew/ ===" && \
+    ls -la "/data/Stardew/" && \
     echo "=== Looking for executable files ===" && \
-    find "/data/Stardew/Stardew Valley/" -type f -executable -o -name "*.exe" -o -name "Stardew*" | head -10
+    find "/data/Stardew/" -type f -executable -o -name "*.exe" -o -name "Stardew*" | head -10
 
 # Make executable files executable (handle different possible names)
-RUN find "/data/Stardew/Stardew Valley/" -name "StardewValley*" -type f -exec chmod +x {} \; && \
-    find "/data/Stardew/Stardew Valley/" -name "Stardew Valley*" -type f -exec chmod +x {} \; && \
+RUN find "/data/Stardew/" -name "StardewValley*" -type f -exec chmod +x {} \; && \
+    find "/data/Stardew/" -name "Stardew Valley*" -type f -exec chmod +x {} \; && \
     chmod -R 777 /data/Stardew/ && \
     chown -R 1000:1000 /data/Stardew
 
 # Remove audio files if they exist (optional cleanup)
-RUN rm -f "/data/Stardew/Stardew Valley/Content/XACT/Wave Bank.xwb" "/data/Stardew/Stardew Valley/Content/XACT/Wave Bank(1.4).xwb"
+RUN rm -f "/data/Stardew/Content/XACT/Wave Bank.xwb" "/data/Stardew/Content/XACT/Wave Bank(1.4).xwb"
 
-COPY ["docker/mods", "/data/Stardew/Stardew Valley/Mods/"]
-RUN chmod -R 777 /data/Stardew/Stardew\ Valley/Mods
+COPY ["docker/mods", "/data/Stardew/Mods/"]
+RUN chmod -R 777 /data/Stardew/Mods
 
 COPY --from=build-stage /app/game-daemon /opt/game-daemon
 RUN chmod +x /opt/game-daemon

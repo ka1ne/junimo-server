@@ -11,4 +11,4 @@ tail -F /config/xdg/config/StardewValley/ErrorLogs/SMAPI-latest.txt &
 export XAUTHORITY=~/.Xauthority
 HOME=/root pulseaudio -vvv --daemonize
 
-bash -c "/data/Stardew/Stardew\ Valley/StardewValley"
+bash -c "/data/Stardew/StardewValley"

@@ -1,7 +1,7 @@
-VERSION=v0.20.7
+VERSION=steamdeck-v0.1
 
 build: docker/mods/JunimoServer $(shell find docker -type f)
-	docker build --platform=amd64 -t gcr.io/junimo-host/stardew-base:$(VERSION) -f docker/Dockerfile .
+	docker build --platform=amd64 -t ka1ne/stardew-base:$(VERSION) -f docker/Dockerfile .
 
 clean:
 	rm -rf ./docker/mods/JunimoServer
@@ -21,7 +21,7 @@ game-daemon: $(shell find daemon -type f)
 	GOOS=linux GOARCH=amd64 go build -o game-daemon ./cmd/daemon/daemon.go
 
 push: build
-	docker push gcr.io/junimo-host/stardew-base:$(VERSION)
+	docker push ka1ne/stardew-base:$(VERSION)
 
 daemon_windows:
 	cd daemon && set GOOS=linux && go build -o game-daemon ./cmd/daemon/daemon.go
